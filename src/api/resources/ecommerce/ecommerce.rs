@@ -1061,4 +1061,343 @@ impl EcommerceClient {
             )
             .await
     }
+
+    /// Remove a product from a wishlist and generate a `wishlist_item_removed` event. The request is processed asynchronously; removing a product that is not in the wishlist has no effect.
+    ///
+    /// # Arguments
+    ///
+    /// * `id` - Wishlist ID as saved in the shop
+    /// * `product_id` - Product ID as saved in the shop
+    /// * `variant_id` - ID of the variant to remove. Required when the product was added with a `variantId`.
+    /// * `store_id` - ID of the store the wishlist belongs to
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .ecommerce
+    ///         .remove_wishlist_item(
+    ///             &"id".to_string(),
+    ///             &"productId".to_string(),
+    ///             &RemoveWishlistItemQueryRequest {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn remove_wishlist_item(
+        &self,
+        id: &str,
+        product_id: &str,
+        request: &RemoveWishlistItemQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::DELETE,
+                &format!("wishlists/{}/items/{}", id, product_id),
+                None,
+                QueryBuilder::new()
+                    .string("variantId", request.variant_id.clone())
+                    .string("storeId", request.store_id.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
+    /// Add a product to a wishlist of a contact. If the wishlist does not exist it is created. If the product is already in the wishlist, its quantity is updated. The request is processed asynchronously and generates a `wishlist_item_added` event when the product is new in the wishlist.
+    ///
+    /// # Arguments
+    ///
+    /// * `id` - Wishlist ID as saved in the shop
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .ecommerce
+    ///         .add_wishlist_item(
+    ///             &"id".to_string(),
+    ///             &AddWishlistItemRequest {
+    ///                 product_id: "productId".to_string(),
+    ///                 identifiers: WishlistContactIdentifiers::Unknown(
+    ///                     serde_json::json!({"key":"value"}),
+    ///                 ),
+    ///                 added_at: None,
+    ///                 quantity: None,
+    ///                 variant_id: None,
+    ///                 name: None,
+    ///                 store_id: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn add_wishlist_item(
+        &self,
+        id: &str,
+        request: &AddWishlistItemRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!("wishlists/{}/items", id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Create a wishlist for a contact, or replace it with the state sent in the request: products missing from `items` are removed from the wishlist. A contact can have several wishlists per store. The request is processed asynchronously. A `wishlist_item_added` or `wishlist_item_removed` event is generated for each product added or removed, unless `historical` is `true`.
+    ///
+    /// # Arguments
+    ///
+    /// * `id` - Wishlist ID as saved in the shop
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .ecommerce
+    ///         .create_update_wishlist(
+    ///             &"id".to_string(),
+    ///             &Wishlist {
+    ///                 identifiers: WishlistContactIdentifiers::Unknown(
+    ///                     serde_json::json!({"key":"value"}),
+    ///                 ),
+    ///                 name: "name".to_string(),
+    ///                 historical: None,
+    ///                 items: None,
+    ///                 store_id: None,
+    ///                 updated_at: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn create_update_wishlist(
+        &self,
+        id: &str,
+        request: &Wishlist,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PUT,
+                &format!("wishlists/{}", id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Delete a wishlist and its products. A `wishlist_item_removed` event is generated for each product of the wishlist. The request is processed asynchronously; deleting a wishlist that does not exist has no effect.
+    ///
+    /// # Arguments
+    ///
+    /// * `id` - Wishlist ID as saved in the shop
+    /// * `store_id` - ID of the store the wishlist belongs to
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .ecommerce
+    ///         .delete_wishlist(
+    ///             &"id".to_string(),
+    ///             &DeleteWishlistQueryRequest {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn delete_wishlist(
+        &self,
+        id: &str,
+        request: &DeleteWishlistQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::DELETE,
+                &format!("wishlists/{}", id),
+                None,
+                QueryBuilder::new()
+                    .string("storeId", request.store_id.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
+    /// Create or replace up to 100 wishlists in one request. Each wishlist follows the same rules as `PUT /wishlists/{id}`. The request is processed asynchronously.
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .ecommerce
+    ///         .create_update_batch_wishlist(
+    ///             &CreateUpdateBatchWishlistRequest { wishlists: vec![] },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn create_update_batch_wishlist(
+        &self,
+        request: &CreateUpdateBatchWishlistRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                "wishlists/batch",
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Return all the wishlists of a contact with their products, optionally limited to one store. Returns an empty list when the contact is unknown or has no wishlist.
+    ///
+    /// # Arguments
+    ///
+    /// * `email_id` - Email address of the contact. At least one of `email_id`, `phone_id` or `ext_id` is required.
+    /// * `phone_id` - Phone number of the contact, with country code
+    /// * `ext_id` - Contact ID in your system
+    /// * `store_id` - Return only the wishlists of this store
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .ecommerce
+    ///         .get_wishlists(
+    ///             &GetWishlistsQueryRequest {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn get_wishlists(
+        &self,
+        request: &GetWishlistsQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<GetWishlistsResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                "wishlists",
+                None,
+                QueryBuilder::new()
+                    .string("email_id", request.email_id.clone())
+                    .string("phone_id", request.phone_id.clone())
+                    .string("ext_id", request.ext_id.clone())
+                    .string("storeId", request.store_id.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
 }

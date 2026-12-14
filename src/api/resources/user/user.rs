@@ -1,5 +1,5 @@
 use crate::api::*;
-use crate::{ApiError, ClientConfig, HttpClient, RequestOptions};
+use crate::{ApiError, ClientConfig, HttpClient, QueryBuilder, RequestOptions};
 use reqwest::Method;
 
 pub struct UserClient {
@@ -11,6 +11,257 @@ impl UserClient {
         Ok(Self {
             http_client: HttpClient::new(config.clone())?,
         })
+    }
+
+    /// Returns the custom roles of the organization. Available for enterprise sub-accounts only.
+    ///
+    /// # Arguments
+    ///
+    /// * `page` - Page number.
+    /// * `limit` - Number of roles per page.
+    /// * `search` - Filter roles by name.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .user
+    ///         .get_custom_roles(
+    ///             &GetCustomRolesQueryRequest {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn get_custom_roles(
+        &self,
+        request: &GetCustomRolesQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<GetCustomRolesResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                "organization/roles",
+                None,
+                QueryBuilder::new()
+                    .int("page", request.page.clone())
+                    .int("limit", request.limit.clone())
+                    .string("search", request.search.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
+    /// Creates a custom role. Available for enterprise sub-accounts only. Permissions on product areas the organization cannot use are rejected with `invalid_privileges`.
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .user
+    ///         .create_custom_role(
+    ///             &CreateCustomRoleRequest {
+    ///                 name: "Campaign manager".to_string(),
+    ///                 all_features_access: None,
+    ///                 privileges: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn create_custom_role(
+        &self,
+        request: &CreateCustomRoleRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<CreateCustomRoleResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                "organization/roles",
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Returns a custom role and its permissions. Available for enterprise sub-accounts only.
+    ///
+    /// # Arguments
+    ///
+    /// * `role_id` - ID of the role.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .user
+    ///         .get_custom_role(&"roleId".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn get_custom_role(
+        &self,
+        role_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<GetCustomRoleResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                &format!("organization/roles/{}", role_id),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Replaces the name and permissions of a custom role. Available for enterprise sub-accounts only. Permissions on product areas the organization cannot use are rejected with `invalid_privileges`.
+    ///
+    /// # Arguments
+    ///
+    /// * `role_id` - ID of the role.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .user
+    ///         .update_custom_role(
+    ///             &"roleId".to_string(),
+    ///             &UpdateCustomRoleRequest {
+    ///                 name: "Campaign manager".to_string(),
+    ///                 all_features_access: None,
+    ///                 privileges: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn update_custom_role(
+        &self,
+        role_id: &str,
+        request: &UpdateCustomRoleRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PUT,
+                &format!("organization/roles/{}", role_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Deletes a custom role. A role assigned to users or pending invitations cannot be deleted. Available for enterprise sub-accounts only.
+    ///
+    /// # Arguments
+    ///
+    /// * `role_id` - ID of the role.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .user
+    ///         .delete_custom_role(&"roleId".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn delete_custom_role(
+        &self,
+        role_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::DELETE,
+                &format!("organization/roles/{}", role_id),
+                None,
+                None,
+                options,
+            )
+            .await
     }
 
     /// Retrieves the list of all users associated with your organization, including both active and pending invited users. Each user entry includes their email address, owner status, current invitation status, and feature access levels for marketing, CRM, and conversations.
