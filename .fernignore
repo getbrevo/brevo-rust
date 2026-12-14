@@ -4,3 +4,6 @@ README.md
 AGENTS.md
 changelog.md
 banner.png
+.fern/replay.lock
+.fern/replay.yml
+.gitattributes

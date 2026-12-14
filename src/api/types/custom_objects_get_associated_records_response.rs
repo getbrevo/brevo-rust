@@ -5,12 +5,15 @@ pub struct GetAssociatedRecordsResponse {
     /// `true` when at least one more associated record exists after this page.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub has_more: Option<bool>,
-    /// Associated records for this page, up to 20 per page. Fewer when the last page is reached, empty when the source record has no matching associations.
+    /// Associated records for this page, up to 20 per page (up to `limit` with `identifier_type`). Fewer when the last page is reached, empty when the source records have no matching associations.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub items: Option<Vec<GetAssociatedRecordsResponseItemsItem>>,
     /// The offset that was requested.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<i64>,
+    /// Only returned with `identifier_type`, and then always present: the identifiers that return no records, in request order. Empty when every identifier matches a source record.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub errors: Option<Vec<GetAssociatedRecordsResponseErrorsItem>>,
 }
 
 impl GetAssociatedRecordsResponse {
@@ -25,6 +28,7 @@ pub struct GetAssociatedRecordsResponseBuilder {
     has_more: Option<bool>,
     items: Option<Vec<GetAssociatedRecordsResponseItemsItem>>,
     offset: Option<i64>,
+    errors: Option<Vec<GetAssociatedRecordsResponseErrorsItem>>,
 }
 
 impl GetAssociatedRecordsResponseBuilder {
@@ -43,12 +47,18 @@ impl GetAssociatedRecordsResponseBuilder {
         self
     }
 
+    pub fn errors(mut self, value: Vec<GetAssociatedRecordsResponseErrorsItem>) -> Self {
+        self.errors = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`GetAssociatedRecordsResponse`].
     pub fn build(self) -> Result<GetAssociatedRecordsResponse, BuildError> {
         Ok(GetAssociatedRecordsResponse {
             has_more: self.has_more,
             items: self.items,
             offset: self.offset,
+            errors: self.errors,
         })
     }
 }

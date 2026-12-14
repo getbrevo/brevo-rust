@@ -12,12 +12,13 @@ pub mod resources;
 pub mod types;
 
 pub use resources::{
-    AccountClient, BalanceClient, BrevoClient, CompaniesClient, ConsentGroupsClient,
-    ContactsClient, ConversationsClient, CouponsClient, CustomObjectsClient, DealsClient,
-    DomainsClient, EcommerceClient, EmailCampaignsClient, EventClient, ExternalFeedsClient,
-    FilesClient, InboundParsingClient, MasterAccountClient, NotesClient, OAuthClient,
-    PaymentsClient, ProcessClient, ProgramClient, RewardClient, SendersClient, SmsCampaignsClient,
-    SmsTemplatesClient, TasksClient, TierClient, TransactionalEmailsClient, TransactionalSmsClient,
-    TransactionalWhatsAppClient, UserClient, WalletClient, WebhooksClient, WhatsAppCampaignsClient,
+    AccountClient, AutomationClient, BalanceClient, BrandingClient, BrevoClient, CompaniesClient,
+    ConsentGroupsClient, ContactsClient, ConversationsClient, CouponsClient, CustomObjectsClient,
+    DealsClient, DomainsClient, EcommerceClient, EmailCampaignsClient, EmailEditorClient,
+    EventClient, ExternalFeedsClient, FilesClient, InboundParsingClient, MasterAccountClient,
+    NotesClient, OAuthClient, PaymentsClient, ProcessClient, ProgramClient, RewardClient,
+    SendersClient, SmsCampaignsClient, SmsTemplatesClient, TasksClient, TierClient,
+    TransactionalEmailsClient, TransactionalSmsClient, TransactionalWhatsAppClient, UserClient,
+    WalletClient, WebhooksClient, WhatsAppCampaignsClient,
 };
 pub use types::*;

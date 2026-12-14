@@ -24,6 +24,7 @@
 //! - **Reward**
 //! - **Tier**
 //! - **Wallet**
+//! - **Automation**
 //! - **EmailCampaigns**
 //! - **SmsCampaigns**
 //! - **WhatsAppCampaigns**
@@ -36,12 +37,16 @@
 //! - **TransactionalEmails**
 //! - **TransactionalSms**
 //! - **SmsTemplates**
+//! - **Branding**
+//! - **EmailEditor**
 //! - **OAuth**
 
 use crate::{ApiError, ClientConfig};
 
 pub mod account;
+pub mod automation;
 pub mod balance;
+pub mod branding;
 pub mod companies;
 pub mod consent_groups;
 pub mod contacts;
@@ -52,6 +57,7 @@ pub mod deals;
 pub mod domains;
 pub mod ecommerce;
 pub mod email_campaigns;
+pub mod email_editor;
 pub mod event;
 pub mod external_feeds;
 pub mod files;
@@ -99,6 +105,7 @@ pub struct BrevoClient {
     pub reward: RewardClient,
     pub tier: TierClient,
     pub wallet: WalletClient,
+    pub automation: AutomationClient,
     pub email_campaigns: EmailCampaignsClient,
     pub sms_campaigns: SmsCampaignsClient,
     pub whats_app_campaigns: WhatsAppCampaignsClient,
@@ -111,6 +118,8 @@ pub struct BrevoClient {
     pub transactional_emails: TransactionalEmailsClient,
     pub transactional_sms: TransactionalSmsClient,
     pub sms_templates: SmsTemplatesClient,
+    pub branding: BrandingClient,
+    pub email_editor: EmailEditorClient,
     pub o_auth: OAuthClient,
 }
 
@@ -140,6 +149,7 @@ impl BrevoClient {
             reward: RewardClient::new(config.clone())?,
             tier: TierClient::new(config.clone())?,
             wallet: WalletClient::new(config.clone())?,
+            automation: AutomationClient::new(config.clone())?,
             email_campaigns: EmailCampaignsClient::new(config.clone())?,
             sms_campaigns: SmsCampaignsClient::new(config.clone())?,
             whats_app_campaigns: WhatsAppCampaignsClient::new(config.clone())?,
@@ -152,13 +162,17 @@ impl BrevoClient {
             transactional_emails: TransactionalEmailsClient::new(config.clone())?,
             transactional_sms: TransactionalSmsClient::new(config.clone())?,
             sms_templates: SmsTemplatesClient::new(config.clone())?,
+            branding: BrandingClient::new(config.clone())?,
+            email_editor: EmailEditorClient::new(config.clone())?,
             o_auth: OAuthClient::new(config.clone())?,
         })
     }
 }
 
 pub use account::AccountClient;
+pub use automation::AutomationClient;
 pub use balance::BalanceClient;
+pub use branding::BrandingClient;
 pub use companies::CompaniesClient;
 pub use consent_groups::ConsentGroupsClient;
 pub use contacts::ContactsClient;
@@ -169,6 +183,7 @@ pub use deals::DealsClient;
 pub use domains::DomainsClient;
 pub use ecommerce::EcommerceClient;
 pub use email_campaigns::EmailCampaignsClient;
+pub use email_editor::EmailEditorClient;
 pub use event::EventClient;
 pub use external_feeds::ExternalFeedsClient;
 pub use files::FilesClient;

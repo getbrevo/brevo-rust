@@ -21,6 +21,11 @@ pub enum ApiError {
         resource_id: Option<String>,
         resource_type: Option<String>,
     },
+    #[error("ConflictError: Conflict - {message}")]
+    ConflictError {
+        message: String,
+        conflict_type: Option<String>,
+    },
     #[error("InternalServerError: Internal server error - {message}")]
     InternalServerError {
         message: String,
@@ -38,11 +43,6 @@ pub enum ApiError {
         message: String,
         code: Option<ContactErrorModelCode>,
         metadata: Option<HashMap<String, serde_json::Value>>,
-    },
-    #[error("ConflictError: Conflict - {message}")]
-    ConflictError {
-        message: String,
-        code: Option<String>,
     },
     #[error("MethodNotAllowedError: {message}")]
     MethodNotAllowedError {
@@ -69,6 +69,11 @@ pub enum ApiError {
         message: String,
         code: Option<String>,
     },
+    #[error("ServiceUnavailableError: {message}")]
+    ServiceUnavailableError {
+        message: String,
+        code: Option<String>,
+    },
     #[error("PaymentRequiredError: {message}")]
     PaymentRequiredError {
         message: String,
@@ -76,6 +81,11 @@ pub enum ApiError {
     },
     #[error("UnsupportedMediaTypeError: {message}")]
     UnsupportedMediaTypeError {
+        message: String,
+        code: Option<String>,
+    },
+    #[error("ContentTooLargeError: {message}")]
+    ContentTooLargeError {
         message: String,
         code: Option<String>,
     },
@@ -179,6 +189,27 @@ impl ApiError {
                     resource_type: None,
                 };
             }
+            409 => {
+                // Parse error body for ConflictError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::ConflictError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                            conflict_type: parsed
+                                .get("conflictType")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                        };
+                    }
+                }
+                return Self::ConflictError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                    conflict_type: None,
+                };
+            }
             500 => {
                 // Parse error body for InternalServerError;
                 if let Some(body_str) = body {
@@ -264,27 +295,6 @@ impl ApiError {
                     message: body.unwrap_or("Unknown error").to_string(),
                     code: None,
                     metadata: None,
-                };
-            }
-            409 => {
-                // Parse error body for ConflictError;
-                if let Some(body_str) = body {
-                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::ConflictError {
-                            message: parsed
-                                .get("message")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("Unknown error")
-                                .to_string(),
-                            code: parsed
-                                .get("code")
-                                .and_then(|v| v.as_str().map(|s| s.to_string())),
-                        };
-                    }
-                }
-                return Self::ConflictError {
-                    message: body.unwrap_or("Unknown error").to_string(),
-                    code: None,
                 };
             }
             405 => {
@@ -392,6 +402,27 @@ impl ApiError {
                     code: None,
                 };
             }
+            503 => {
+                // Parse error body for ServiceUnavailableError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::ServiceUnavailableError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                            code: parsed
+                                .get("code")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                        };
+                    }
+                }
+                return Self::ServiceUnavailableError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                    code: None,
+                };
+            }
             402 => {
                 // Parse error body for PaymentRequiredError;
                 if let Some(body_str) = body {
@@ -430,6 +461,27 @@ impl ApiError {
                     }
                 }
                 return Self::UnsupportedMediaTypeError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                    code: None,
+                };
+            }
+            413 => {
+                // Parse error body for ContentTooLargeError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::ContentTooLargeError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                            code: parsed
+                                .get("code")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                        };
+                    }
+                }
+                return Self::ContentTooLargeError {
                     message: body.unwrap_or("Unknown error").to_string(),
                     code: None,
                 };
