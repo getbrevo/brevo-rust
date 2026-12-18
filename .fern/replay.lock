@@ -12,5 +12,11 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-rust-sdk: 0.53.9
-current_generation: 7a49f0d559bee78002179bb6556a6ea472155fcc
+  - commit_sha: b90853f34685bea69d38ad6c0d4d06052f9a96c0
+    tree_hash: fc2b2d47f32b1f7b312f03b05c0d03f4557d5c6e
+    timestamp: 2026-12-18T09:13:55.683Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-rust-sdk: 0.53.9
+current_generation: b90853f34685bea69d38ad6c0d4d06052f9a96c0
 patches: []
