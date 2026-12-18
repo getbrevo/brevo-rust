@@ -21,6 +21,11 @@ pub enum ApiError {
         resource_id: Option<String>,
         resource_type: Option<String>,
     },
+    #[error("ServiceUnavailableError: {message}")]
+    ServiceUnavailableError {
+        message: String,
+        code: Option<String>,
+    },
     #[error("ConflictError: Conflict - {message}")]
     ConflictError {
         message: String,
@@ -66,11 +71,6 @@ pub enum ApiError {
     },
     #[error("ExpectationFailedError: {message}")]
     ExpectationFailedError {
-        message: String,
-        code: Option<String>,
-    },
-    #[error("ServiceUnavailableError: {message}")]
-    ServiceUnavailableError {
         message: String,
         code: Option<String>,
     },
@@ -187,6 +187,27 @@ impl ApiError {
                     message: body.unwrap_or("Unknown error").to_string(),
                     resource_id: None,
                     resource_type: None,
+                };
+            }
+            503 => {
+                // Parse error body for ServiceUnavailableError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::ServiceUnavailableError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                            code: parsed
+                                .get("code")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                        };
+                    }
+                }
+                return Self::ServiceUnavailableError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                    code: None,
                 };
             }
             409 => {
@@ -398,27 +419,6 @@ impl ApiError {
                     }
                 }
                 return Self::ExpectationFailedError {
-                    message: body.unwrap_or("Unknown error").to_string(),
-                    code: None,
-                };
-            }
-            503 => {
-                // Parse error body for ServiceUnavailableError;
-                if let Some(body_str) = body {
-                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::ServiceUnavailableError {
-                            message: parsed
-                                .get("message")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("Unknown error")
-                                .to_string(),
-                            code: parsed
-                                .get("code")
-                                .and_then(|v| v.as_str().map(|s| s.to_string())),
-                        };
-                    }
-                }
-                return Self::ServiceUnavailableError {
                     message: body.unwrap_or("Unknown error").to_string(),
                     code: None,
                 };

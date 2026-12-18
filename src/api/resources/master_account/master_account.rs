@@ -1016,6 +1016,257 @@ impl MasterAccountClient {
             .await
     }
 
+    /// Returns every API v3 key of the sub-account. Deleted keys are not returned. Only the master account can call this endpoint, and the sub-account must belong to it.
+    ///
+    /// # Arguments
+    ///
+    /// * `sub_account_id` - Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .master_account
+    ///         .list_sub_account_api_keys(1000000, None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn list_sub_account_api_keys(
+        &self,
+        sub_account_id: i64,
+        options: Option<RequestOptions>,
+    ) -> Result<CorporateSubAccountApiKeyList, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                &format!("corporate/subAccount/{}/key", sub_account_id),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Creates an API v3 key on the sub-account. The response is the only one that contains the full key value: store it, it cannot be retrieved later. The creator of the key (`email`) is the owner account of the sub-account. Key names are unique on a sub-account. This endpoint supersedes `POST /corporate/subAccount/key`, which stays available.
+    ///
+    /// # Arguments
+    ///
+    /// * `sub_account_id` - Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .master_account
+    ///         .create_sub_account_api_key(
+    ///             1000000,
+    ///             &CreateSubAccountApiKeyRequest {
+    ///                 name: "Production key".to_string(),
+    ///                 expiry_at: None,
+    ///                 access_mode: None,
+    ///                 privileges: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn create_sub_account_api_key(
+        &self,
+        sub_account_id: i64,
+        request: &CreateSubAccountApiKeyRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<CorporateSubAccountApiKey, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!("corporate/subAccount/{}/key", sub_account_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Returns a single API v3 key of the sub-account. Only the master account can call this endpoint, and the sub-account must belong to it.
+    ///
+    /// # Arguments
+    ///
+    /// * `sub_account_id` - Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+    /// * `key_id` - Identifier of the API key, always exactly 6 alphanumeric characters (the last 6 characters of the key)
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .master_account
+    ///         .get_sub_account_api_key(1000000, &"aB3xY9".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn get_sub_account_api_key(
+        &self,
+        sub_account_id: i64,
+        key_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<CorporateSubAccountApiKey, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                &format!("corporate/subAccount/{}/key/{}", sub_account_id, key_id),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Updates the details and/or the status of an API v3 key of the sub-account, and returns the full key. Every field is optional but at least one is required; omitted or null fields are left unchanged, and an expiry cannot be cleared. To delete a key, use the delete endpoint. A change the key service rejects (a status equal to the current one, a key that is already deleted or read-only) is returned as a 400 with the reason in `message`. When both a status and details are sent, the status is saved first and the details second. The two steps are not atomic: if the details change fails, the new status stays saved.
+    ///
+    /// # Arguments
+    ///
+    /// * `sub_account_id` - Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+    /// * `key_id` - Identifier of the API key, always exactly 6 alphanumeric characters (the last 6 characters of the key)
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .master_account
+    ///         .update_sub_account_api_key(
+    ///             1000000,
+    ///             &"aB3xY9".to_string(),
+    ///             &UpdateSubAccountApiKeyRequest {
+    ///                 name: Some("Renamed key".to_string()),
+    ///                 status: Some(UpdateSubAccountApiKeyRequestStatus::Inactive),
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn update_sub_account_api_key(
+        &self,
+        sub_account_id: i64,
+        key_id: &str,
+        request: &UpdateSubAccountApiKeyRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<CorporateSubAccountApiKey, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PUT,
+                &format!("corporate/subAccount/{}/key/{}", sub_account_id, key_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Permanently deletes an API v3 key of the sub-account. This cannot be undone. Deleting a key that does not exist, or that is already deleted, returns a 404.
+    ///
+    /// # Arguments
+    ///
+    /// * `sub_account_id` - Id of the sub-account organization. It must belong to the calling master account and be neither locked nor archived.
+    /// * `key_id` - Identifier of the API key, always exactly 6 alphanumeric characters (the last 6 characters of the key)
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .master_account
+    ///         .delete_sub_account_api_key(1000000, &"aB3xY9".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn delete_sub_account_api_key(
+        &self,
+        sub_account_id: i64,
+        key_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<DeleteSubAccountApiKeyResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::DELETE,
+                &format!("corporate/subAccount/{}/key/{}", sub_account_id, key_id),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
     /// This endpoint will update multiple sub-accounts plan. On the Corporate
     /// solution new version v2, you can set an unlimited number of credits in your
     /// sub-organization. Please pass the value “-1" to set the consumable in
