@@ -41,7 +41,8 @@ pub enum ApiError {
     #[error("TooManyRequestsError: Rate limit exceeded - {message}")]
     TooManyRequestsError {
         message: String,
-        code: Option<String>,
+        retry_after_seconds: Option<u64>,
+        limit_type: Option<String>,
     },
     #[error("TooEarlyError: {message}")]
     TooEarlyError {
@@ -62,7 +63,8 @@ pub enum ApiError {
     #[error("UnprocessableEntityError: Unprocessable entity - {message}")]
     UnprocessableEntityError {
         message: String,
-        code: Option<String>,
+        field: Option<String>,
+        validation_error: Option<String>,
     },
     #[error("PreconditionFailedError: {message}")]
     PreconditionFailedError {
@@ -74,6 +76,14 @@ pub enum ApiError {
         message: String,
         code: Option<String>,
     },
+    #[error("GatewayTimeoutError: {message}")]
+    GatewayTimeoutError {
+        message: String,
+        code: Option<String>,
+        errors: Option<Vec<ErrorDetail>>,
+    },
+    #[error("ContentTooLargeError: {message}")]
+    ContentTooLargeError { message: String },
     #[error("PaymentRequiredError: {message}")]
     PaymentRequiredError {
         message: String,
@@ -81,11 +91,6 @@ pub enum ApiError {
     },
     #[error("UnsupportedMediaTypeError: {message}")]
     UnsupportedMediaTypeError {
-        message: String,
-        code: Option<String>,
-    },
-    #[error("ContentTooLargeError: {message}")]
-    ContentTooLargeError {
         message: String,
         code: Option<String>,
     },
@@ -279,15 +284,19 @@ impl ApiError {
                                 .and_then(|v| v.as_str())
                                 .unwrap_or("Unknown error")
                                 .to_string(),
-                            code: parsed
-                                .get("code")
+                            retry_after_seconds: parsed
+                                .get("retryAfterSeconds")
+                                .and_then(|v| v.as_u64()),
+                            limit_type: parsed
+                                .get("limitType")
                                 .and_then(|v| v.as_str().map(|s| s.to_string())),
                         };
                     }
                 }
                 return Self::TooManyRequestsError {
                     message: body.unwrap_or("Unknown error").to_string(),
-                    code: None,
+                    retry_after_seconds: None,
+                    limit_type: None,
                 };
             }
             425 => {
@@ -370,15 +379,19 @@ impl ApiError {
                                 .and_then(|v| v.as_str())
                                 .unwrap_or("Unknown error")
                                 .to_string(),
-                            code: parsed
-                                .get("code")
+                            field: parsed
+                                .get("field")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                            validation_error: parsed
+                                .get("validationError")
                                 .and_then(|v| v.as_str().map(|s| s.to_string())),
                         };
                     }
                 }
                 return Self::UnprocessableEntityError {
                     message: body.unwrap_or("Unknown error").to_string(),
-                    code: None,
+                    field: None,
+                    validation_error: None,
                 };
             }
             412 => {
@@ -423,6 +436,48 @@ impl ApiError {
                     code: None,
                 };
             }
+            504 => {
+                // Parse error body for GatewayTimeoutError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::GatewayTimeoutError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                            code: parsed
+                                .get("code")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                            errors: parsed.get("errors").and_then(|v| {
+                                serde_json::from_value::<Vec<ErrorDetail>>(v.clone()).ok()
+                            }),
+                        };
+                    }
+                }
+                return Self::GatewayTimeoutError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                    code: None,
+                    errors: None,
+                };
+            }
+            413 => {
+                // Parse error body for ContentTooLargeError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::ContentTooLargeError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                        };
+                    }
+                }
+                return Self::ContentTooLargeError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                };
+            }
             402 => {
                 // Parse error body for PaymentRequiredError;
                 if let Some(body_str) = body {
@@ -461,27 +516,6 @@ impl ApiError {
                     }
                 }
                 return Self::UnsupportedMediaTypeError {
-                    message: body.unwrap_or("Unknown error").to_string(),
-                    code: None,
-                };
-            }
-            413 => {
-                // Parse error body for ContentTooLargeError;
-                if let Some(body_str) = body {
-                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::ContentTooLargeError {
-                            message: parsed
-                                .get("message")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("Unknown error")
-                                .to_string(),
-                            code: parsed
-                                .get("code")
-                                .and_then(|v| v.as_str().map(|s| s.to_string())),
-                        };
-                    }
-                }
-                return Self::ContentTooLargeError {
                     message: body.unwrap_or("Unknown error").to_string(),
                     code: None,
                 };

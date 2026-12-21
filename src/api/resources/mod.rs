@@ -25,6 +25,7 @@
 //! - **Tier**
 //! - **Wallet**
 //! - **Automation**
+//! - **Segments**
 //! - **EmailCampaigns**
 //! - **SmsCampaigns**
 //! - **WhatsAppCampaigns**
@@ -69,6 +70,7 @@ pub mod payments;
 pub mod process;
 pub mod program;
 pub mod reward;
+pub mod segments;
 pub mod senders;
 pub mod sms_campaigns;
 pub mod sms_templates;
@@ -106,6 +108,7 @@ pub struct BrevoClient {
     pub tier: TierClient,
     pub wallet: WalletClient,
     pub automation: AutomationClient,
+    pub segments: SegmentsClient,
     pub email_campaigns: EmailCampaignsClient,
     pub sms_campaigns: SmsCampaignsClient,
     pub whats_app_campaigns: WhatsAppCampaignsClient,
@@ -150,6 +153,7 @@ impl BrevoClient {
             tier: TierClient::new(config.clone())?,
             wallet: WalletClient::new(config.clone())?,
             automation: AutomationClient::new(config.clone())?,
+            segments: SegmentsClient::new(config.clone())?,
             email_campaigns: EmailCampaignsClient::new(config.clone())?,
             sms_campaigns: SmsCampaignsClient::new(config.clone())?,
             whats_app_campaigns: WhatsAppCampaignsClient::new(config.clone())?,
@@ -195,6 +199,7 @@ pub use payments::PaymentsClient;
 pub use process::ProcessClient;
 pub use program::ProgramClient;
 pub use reward::RewardClient;
+pub use segments::SegmentsClient;
 pub use senders::SendersClient;
 pub use sms_campaigns::SmsCampaignsClient;
 pub use sms_templates::SmsTemplatesClient;
