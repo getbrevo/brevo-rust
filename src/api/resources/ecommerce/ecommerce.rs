@@ -1007,6 +1007,51 @@ impl EcommerceClient {
             .await
     }
 
+    /// Remove every contact waiting for an alert on a product, for example when the product is discontinued and will never be back in stock. The contacts are not notified. Returns a `404` error if the product ID does not exist. The alerts are removed in batches, so a `500` error can be returned after part of them is already deleted. The call is idempotent: retry it until it returns `204`.
+    ///
+    /// # Arguments
+    ///
+    /// * `id` - Product ID
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .ecommerce
+    ///         .delete_product_alerts(&"id".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn delete_product_alerts(
+        &self,
+        id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::DELETE,
+                &format!("products/{}/alerts", id),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
     /// Register a contact to receive an alert for a specific product event, such as `back_in_stock`. At least one contact identifier (`ext_id`, `email`, or `sms`) must be provided; when multiple are given, priority is `ext_id` > `email` > `sms`. Returns a `404` error if the product ID does not exist, and a `403` error if product alerts are not enabled for the account.
     ///
     /// # Arguments
@@ -1057,6 +1102,71 @@ impl EcommerceClient {
                 &format!("products/{}/alerts/{}", id, type_),
                 Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
                 None,
+                options,
+            )
+            .await
+    }
+
+    /// Remove a contact from the alert of a specific product, for example when a shopper no longer wants a `back_in_stock` notification. At least one contact identifier (`ext_id`, `email`, or `sms`) must be provided as a query parameter. When multiple are given and they match different contacts, the alert of the first contact that has one is deleted, trying `email`, then `sms`, then `ext_id`. Returns a `404` error if no contact matches or if none of the matching contacts has an alert on the product.
+    ///
+    /// # Arguments
+    ///
+    /// * `id` - Product ID
+    /// * `type_` - Alert type
+    /// * `ext_id` - Contact ID in your system
+    /// * `email` - Email address of the contact
+    /// * `sms` - Sms of the contact
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use brevo_rust::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         api_key: Some("<value>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = BrevoClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .ecommerce
+    ///         .delete_product_alert(
+    ///             &"id".to_string(),
+    ///             &"back_in_stock".to_string(),
+    ///             &DeleteProductAlertQueryRequest {
+    ///                 ext_id: Some("ExternalId".to_string()),
+    ///                 email: Some("elly@example.com".to_string()),
+    ///                 sms: Some("+91xxxxxxxxxx".to_string()),
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn delete_product_alert(
+        &self,
+        id: &str,
+        type_: &str,
+        request: &DeleteProductAlertQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::DELETE,
+                &format!("products/{}/alerts/{}", id, type_),
+                None,
+                QueryBuilder::new()
+                    .string("ext_id", request.ext_id.clone())
+                    .string("email", request.email.clone())
+                    .string("sms", request.sms.clone())
+                    .build(),
                 options,
             )
             .await

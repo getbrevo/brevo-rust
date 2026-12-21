@@ -40,9 +40,9 @@ impl Default for ClientConfig {
             custom_headers: HashMap::from([
                 ("X-Fern-Language".to_string(), "Rust".to_string()),
                 ("X-Fern-SDK-Name".to_string(), "brevo_rust".to_string()),
-                ("X-Fern-SDK-Version".to_string(), "1.2.0".to_string()),
+                ("X-Fern-SDK-Version".to_string(), "1.3.0".to_string()),
             ]),
-            user_agent: "brevo-rust/1.2.0".to_string(),
+            user_agent: "brevo-rust/1.3.0".to_string(),
             reqwest_client: None,
         }
     }

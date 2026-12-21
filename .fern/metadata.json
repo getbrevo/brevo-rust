@@ -21,10 +21,10 @@
     "packageDocumentation": "https://developers.brevo.com",
     "enableWireTests": false
   },
-  "originGitCommit": "a9f282d7012c94693c40c78727a377ef8e3ab954",
+  "originGitCommit": "e32735f10403225835182bb6b89772e740892bc1",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
-  "requestedVersion": "1.2.0",
+  "requestedVersion": "1.3.0",
   "ciProvider": "github",
-  "sdkVersion": "1.2.0"
+  "sdkVersion": "1.3.0"
 }

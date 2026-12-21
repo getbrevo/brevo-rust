@@ -17,7 +17,7 @@ pub use resources::{
     DealsClient, DomainsClient, EcommerceClient, EmailCampaignsClient, EmailEditorClient,
     EventClient, ExternalFeedsClient, FilesClient, InboundParsingClient, MasterAccountClient,
     NotesClient, OAuthClient, PaymentsClient, ProcessClient, ProgramClient, RewardClient,
-    SendersClient, SmsCampaignsClient, SmsTemplatesClient, TasksClient, TierClient,
+    SegmentsClient, SendersClient, SmsCampaignsClient, SmsTemplatesClient, TasksClient, TierClient,
     TransactionalEmailsClient, TransactionalSmsClient, TransactionalWhatsAppClient, UserClient,
     WalletClient, WebhooksClient, WhatsAppCampaignsClient,
 };
